@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Appointment {
+  id              Int      @id @default(autoincrement())
+  patientId       Int      @map("patient_id")
+  doctorId        Int      @map("doctor_id")
+  appointmentDate DateTime @map("appointment_date") @db.Timestamp(6)
+  status          String   @default("SCHEDULED") @db.VarChar(50)
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  doctor  Doctor  @relation(fields: [doctorId], references: [id], onUpdate: NoAction)
+  patient Patient @relation(fields: [patientId], references: [id], onUpdate: NoAction)
+
+  @@map("appointments")
+}
+
+model Doctor {
+  id           Int      @id @default(autoincrement())
+  firstName    String   @map("first_name") @db.VarChar(100)
+  lastName     String   @map("last_name") @db.VarChar(100)
+  specialty    String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(255)
+  phoneNumber  String   @map("phone_number") @db.VarChar(50)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  appointments Appointment[]
+
+  @@map("doctors")
+}
+
+model Patient {
+  id          Int      @id @default(autoincrement())
+  firstName   String   @map("first_name") @db.VarChar(100)
+  lastName    String   @map("last_name") @db.VarChar(100)
+  email       String   @unique @db.VarChar(255)
+  phoneNumber String   @map("phone_number") @db.VarChar(50)
+  dateOfBirth DateTime @map("date_of_birth") @db.Date
+  gender      String?  @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  appointments Appointment[]
+
+  @@map("patients")
+}
